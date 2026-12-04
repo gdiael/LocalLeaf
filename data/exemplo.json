@@ -1,0 +1,24 @@
+{
+  "notas": [
+    { "texto": "Ler 20 páginas do livro de hoje", "importante": false, "data": "2026-12-01" },
+    { "texto": "Renovar o documento até sexta", "importante": true, "data": "2026-12-01" },
+    { "texto": "Ideia: fotografar o pôr do sol do parque", "importante": false, "data": "2026-12-02" },
+    { "texto": "Pagar a fatura do cartão", "importante": true, "data": "2026-12-03" },
+    { "texto": "Enviar mensagem para a Ana", "importante": false, "data": "2026-12-03" },
+    {
+      "texto": "Letra: High Horse (NMIXX)\nSick of that high horse\nI just can't take it no more\n텅 빈 대화\nI'm lost and found\n판단하지 what you are\n쉽게 말해 다 who you are, oh, oh\n내 귀엔 their lies\nI hear what's inside\n\nSo let's ride to the front line\n갈 수 있는 가장 끝까지\n너와 더 멀리\nTo end up where we're meant to be\n\nHeartbreak, 지겨워\n눈뜨기 싫은 every morning\nRun away\n비좁은 frame",
+      "importante": false,
+      "data": "2026-12-04"
+    }
+  ],
+  "gastos": [
+    { "texto": "Café", "valor": "8,50", "data": "2026-12-01" },
+    { "texto": "Mercado", "valor": "120,30", "data": "2026-12-02" },
+    { "texto": "Ônibus", "valor": "5,00", "data": "2026-12-03" }
+  ],
+  "compromissos": [
+    { "texto": "Dentista", "data": "2026-12-05 10:00" },
+    { "texto": "Reunião de trabalho", "data": "2026-12-06 14:00" },
+    { "texto": "Aniversário do Pedro", "data": "2026-12-10" }
+  ]
+}
