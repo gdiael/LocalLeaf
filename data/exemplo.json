@@ -12,9 +12,9 @@
     }
   ],
   "gastos": [
-    { "texto": "Café", "valor": "8,50", "data": "2026-12-01" },
-    { "texto": "Mercado", "valor": "120,30", "data": "2026-12-02" },
-    { "texto": "Ônibus", "valor": "5,00", "data": "2026-12-03" }
+    { "texto": "Café", "valor": "8,50", "data": "2026-12-01", "meioPagamento": "Pix", "tipoGasto": "ALIMENTAÇÃO" },
+    { "texto": "Mercado", "valor": "120,30", "data": "2026-12-02", "meioPagamento": "Cartão de crédito", "tipoGasto": "MERCEARIA" },
+    { "texto": "Ônibus", "valor": "5,00", "data": "2026-12-03", "meioPagamento": "Dinheiro", "tipoGasto": "TRANSPORTE" }
   ],
   "compromissos": [
     { "texto": "Dentista", "data": "2026-12-05 10:00" },

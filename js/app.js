@@ -7,17 +7,25 @@ const els = {
   fileInput: document.getElementById("fileInput"),
   urlInput: document.getElementById("urlInput"),
   loadBtn: document.getElementById("loadBtn"),
+  saveBtn: document.getElementById("saveBtn"),
   status: document.getElementById("status"),
   listaNotas: document.getElementById("listaNotas"),
   listaGastos: document.getElementById("listaGastos"),
   listaCompromissos: document.getElementById("listaCompromissos"),
+  filtroNotas: document.getElementById("filtroNotas"),
+  filtroGastos: document.getElementById("filtroGastos"),
+  filtroCompromissos: document.getElementById("filtroCompromissos"),
   modalOverlay: document.getElementById("modalOverlay"),
   modalTitle: document.getElementById("modalTitle"),
   modalTexto: document.getElementById("modalTexto"),
   modalValor: document.getElementById("modalValor"),
+  modalMeioPagamento: document.getElementById("modalMeioPagamento"),
+  modalTipoGasto: document.getElementById("modalTipoGasto"),
   modalData: document.getElementById("modalData"),
   modalImportante: document.getElementById("modalImportante"),
   campoValor: document.getElementById("campoValor"),
+  campoMeioPagamento: document.getElementById("campoMeioPagamento"),
+  campoTipoGasto: document.getElementById("campoTipoGasto"),
   campoImportante: document.getElementById("campoImportante"),
   modalClose: document.getElementById("modalClose"),
   modalCancel: document.getElementById("modalCancel"),
@@ -28,20 +36,45 @@ const els = {
   btnNovoCompromisso: document.getElementById("btnNovoCompromisso"),
 };
 
+const TIPOS_GASTO = [
+  "DIVERSOS",
+  "ALIMENTAÇÃO",
+  "SAÚDE",
+  "EDUCAÇÃO",
+  "DOMÉSTICO",
+  "PETS",
+  "TRANSPORTE",
+  "TAXAS",
+  "COMPRAS",
+  "MERCEARIA",
+  "DOAÇÕES",
+  "ENTRETENIMENTO",
+];
+
 const TIPOS = {
   notas: {
     titulo: "Nota",
     lista: "listaNotas",
+    filtro: "filtroNotas",
     campos: { texto: true, valor: false, importante: true, data: true },
   },
   gastos: {
     titulo: "Gasto",
     lista: "listaGastos",
-    campos: { texto: true, valor: true, importante: false, data: true },
+    filtro: "filtroGastos",
+    campos: {
+      texto: true,
+      valor: true,
+      meioPagamento: true,
+      tipoGasto: true,
+      importante: false,
+      data: true,
+    },
   },
   compromissos: {
     titulo: "Compromisso",
     lista: "listaCompromissos",
+    filtro: "filtroCompromissos",
     campos: { texto: true, valor: false, importante: false, data: true },
   },
 };
@@ -57,6 +90,7 @@ els.sourceType.addEventListener("change", () => {
 });
 
 els.loadBtn.addEventListener("click", carregar);
+els.saveBtn.addEventListener("click", salvarJson);
 
 els.modalClose.addEventListener("click", fecharModal);
 els.modalCancel.addEventListener("click", fecharModal);
@@ -65,12 +99,17 @@ els.modalDelete.addEventListener("click", excluir);
 els.btnNovaNota.addEventListener("click", () => abrirNovo("notas"));
 els.btnNovoGasto.addEventListener("click", () => abrirNovo("gastos"));
 els.btnNovoCompromisso.addEventListener("click", () => abrirNovo("compromissos"));
+els.filtroNotas.addEventListener("change", () => preencherSecao("notas"));
+els.filtroGastos.addEventListener("change", () => preencherSecao("gastos"));
+els.filtroCompromissos.addEventListener("change", () => preencherSecao("compromissos"));
 els.modalOverlay.addEventListener("click", (e) => {
   if (e.target === els.modalOverlay) fecharModal();
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") fecharModal();
 });
+
+preencherSelectTipoGasto();
 
 function carregar() {
   if (els.sourceType.value === "url") {
@@ -89,7 +128,7 @@ function carregarDeArquivo(arquivo) {
   const leitor = new FileReader();
   leitor.onload = () => {
     try {
-      const dados = parseDados(leitor.result, arquivo.name);
+      const dados = parseDados(leitor.result);
       renderizar(dados);
       setStatus("Dados carregados de \"" + arquivo.name + "\".", false);
     } catch (erro) {
@@ -114,7 +153,7 @@ async function carregarDeUrl(url) {
       throw new Error("HTTP " + resposta.status);
     }
     const texto = await resposta.text();
-    const dados = parseDados(texto, url);
+    const dados = parseDados(texto);
     renderizar(dados);
     setStatus("Dados carregados de \"" + url + "\".", false);
   } catch (erro) {
@@ -122,56 +161,29 @@ async function carregarDeUrl(url) {
   }
 }
 
-function parseDados(texto, origem) {
-  const nome = String(origem).toLowerCase();
-
-  if (nome.endsWith(".json")) {
-    return JSON.parse(texto);
-  }
-
-  if (nome.endsWith(".txt")) {
-    return parseTxt(texto);
-  }
-
-  try {
-    return JSON.parse(texto);
-  } catch (_) {
-    return parseTxt(texto);
-  }
+function parseDados(texto) {
+  return JSON.parse(texto);
 }
 
-function parseTxt(texto) {
-  const dados = { notas: [], gastos: [], compromissos: [] };
-  let secao = "notas";
+function salvarJson() {
+  if (!dadosAtuais) {
+    setStatus("Nada para salvar: carregue ou crie dados primeiro.", true);
+    return;
+  }
 
-  texto.split(/\r?\n/).forEach((linha) => {
-    const cabecalho = linha.match(/^#+\s*(.+)$/);
-    if (cabecalho) {
-      secao = mapearSecao(cabecalho[1]);
-      return;
-    }
+  const json = JSON.stringify(dadosAtuais, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
 
-    const item = linha.trim();
-    if (!item) {
-      return;
-    }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "localleaf.json";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 
-    if (secao === "notas" && item.startsWith("!")) {
-      dados.notas.push({ texto: item.slice(1).trim(), importante: true });
-      return;
-    }
-
-    dados[secao].push(item);
-  });
-
-  return dados;
-}
-
-function mapearSecao(titulo) {
-  const t = titulo.toLowerCase();
-  if (t.includes("gasto")) return "gastos";
-  if (t.includes("compromisso")) return "compromissos";
-  return "notas";
+  setStatus("Arquivo JSON gerado: localleaf.json", false);
 }
 
 function renderizar(dados) {
@@ -191,7 +203,17 @@ function preencherSecao(tipo) {
     return;
   }
 
-  itens.forEach((item, indice) => {
+  const filtro = els[TIPOS[tipo].filtro].value;
+  const visiveis = itens
+    .map((item, indice) => ({ item, indice }))
+    .filter(({ item }) => passaFiltro(item, tipo, filtro));
+
+  if (!visiveis.length) {
+    ul.appendChild(criarVazio("Nenhum item para este filtro."));
+    return;
+  }
+
+  visiveis.forEach(({ item, indice }) => {
     const li = document.createElement("li");
     li.classList.add("clickable");
     if (tipo === "notas" && normalizar(item, tipo).importante) {
@@ -220,6 +242,43 @@ function preencherSecao(tipo) {
 
     ul.appendChild(li);
   });
+}
+
+function passaFiltro(item, tipo, filtro) {
+  if (filtro === "semFiltro") return true;
+
+  const obj = normalizar(item, tipo);
+
+  if (filtro === "importantes") {
+    return tipo === "notas" && obj.importante;
+  }
+
+  const data = parseData(obj.data);
+  if (!data) return false;
+
+  if (filtro === "mesAtual") {
+    const hoje = new Date();
+    return (
+      data.getFullYear() === hoje.getFullYear() &&
+      data.getMonth() === hoje.getMonth()
+    );
+  }
+
+  if (filtro === "ultimos30") {
+    const hoje = new Date();
+    const limite = new Date();
+    limite.setDate(limite.getDate() - 30);
+    return data >= limite && data <= hoje;
+  }
+
+  return true;
+}
+
+function parseData(texto) {
+  if (!texto) return null;
+  const match = String(texto).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!match) return null;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
 function tituloDoItem(item, tipo) {
@@ -257,14 +316,31 @@ function normalizar(item, tipo) {
   }
   if (tipo === "gastos") {
     base.valor = item.valor || "";
+    base.meioPagamento = item.meioPagamento || "";
+    base.tipoGasto = normalizarTipoGasto(item.tipoGasto);
   }
 
   return base;
 }
 
-function criarVazio() {
+function normalizarTipoGasto(valor) {
+  const v = String(valor || "").trim().toUpperCase();
+  return TIPOS_GASTO.includes(v) ? v : "DIVERSOS";
+}
+
+function preencherSelectTipoGasto() {
+  els.modalTipoGasto.innerHTML = "";
+  TIPOS_GASTO.forEach((tipo) => {
+    const opcao = document.createElement("option");
+    opcao.value = tipo;
+    opcao.textContent = tipo;
+    els.modalTipoGasto.appendChild(opcao);
+  });
+}
+
+function criarVazio(mensagem) {
   const vazio = document.createElement("li");
-  vazio.textContent = "— vazio —";
+  vazio.textContent = mensagem || "— vazio —";
   vazio.style.borderLeftColor = "var(--line)";
   vazio.style.color = "var(--muted)";
   return vazio;
@@ -310,9 +386,13 @@ function preencherModal(obj) {
   els.modalTexto.value = obj.texto || "";
   els.modalData.value = obj.data || "";
   els.modalValor.value = obj.valor || "";
+  els.modalMeioPagamento.value = obj.meioPagamento || "";
+  els.modalTipoGasto.value = obj.tipoGasto || "DIVERSOS";
   els.modalImportante.checked = !!obj.importante;
 
   els.campoValor.classList.toggle("hidden", !tipo.campos.valor);
+  els.campoMeioPagamento.classList.toggle("hidden", !tipo.campos.meioPagamento);
+  els.campoTipoGasto.classList.toggle("hidden", !tipo.campos.tipoGasto);
   els.campoImportante.classList.toggle("hidden", !tipo.campos.importante);
 }
 
@@ -345,6 +425,12 @@ function salvar() {
   }
   if (TIPOS[tipoEmEdicao].campos.valor) {
     obj.valor = els.modalValor.value.trim();
+  }
+  if (TIPOS[tipoEmEdicao].campos.meioPagamento) {
+    obj.meioPagamento = els.modalMeioPagamento.value.trim();
+  }
+  if (TIPOS[tipoEmEdicao].campos.tipoGasto) {
+    obj.tipoGasto = normalizarTipoGasto(els.modalTipoGasto.value);
   }
 
   if (indiceEmEdicao === null) {

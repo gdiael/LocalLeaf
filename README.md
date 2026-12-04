@@ -4,21 +4,23 @@ Seu bullet journal digital, sem pautas e sem servidor. O LocalLeaf transcreve a 
 
 ## O que é
 
-O LocalLeaf é um visualizador de bullet journal que **não armazena nenhuma informação**. Ele apenas lê e exibe os dados fornecidos por você, a partir de duas fontes:
+O LocalLeaf é um visualizador e editor de bullet journal que **não persiste nada por conta própria**. Ele lê os dados fornecidos por você a partir de duas fontes:
 
-- **Arquivo local** (`.json` ou `.txt`)
+- **Arquivo local** (`.json`)
 - **Servidor web externo** (via URL)
 
-Assim, os seus dados nunca saem do seu controle: você decide de onde eles vêm e para onde vão.
+Você também pode **salvar** as alterações de volta para um arquivo `.json` (botão "Salvar JSON"). Assim, os seus dados nunca saem do seu controle.
 
 ## Funcionalidades
 
 - 📝 **Notas** — anotações livres do dia a dia, com opção de marcar como importantes (⭐)
-- 💸 **Gastos** — registros financeiros com valor e data
+- 💸 **Gastos** — registros financeiros com valor, meio de pagamento, tipo de gasto e data
 - 📅 **Compromissos** — eventos e datas
 - 🔌 **Duas fontes de dados** — arquivo local ou servidor externo
-- 🧩 **Suporte a `.json` e `.txt`** — o app detecta o formato automaticamente
+- 🧩 **Formato `.json`** — única entrada suportada
 - 📖 **Notas multilinha** — apenas a primeira linha aparece no card; expanda para ver o texto completo e editar
+- ✏️ **Edição completa** — criar, editar e excluir notas, gastos e compromissos
+- 💾 **Salvar JSON** — exporta os dados atuais para um arquivo `.json`
 
 ## Estrutura do projeto
 
@@ -39,9 +41,10 @@ LocalLeaf/
 
 1. Abra o `index.html` no navegador (ou sirva a pasta com um servidor estático).
 2. Escolha a fonte de dados:
-   - **Arquivo local**: selecione um `.json` ou `.txt`.
+   - **Arquivo local**: selecione um `.json`.
    - **Servidor externo**: cole a URL do endpoint.
 3. Clique em **Carregar** e veja o seu bullet journal renderizado.
+4. Edite, crie ou exclua itens e clique em **Salvar JSON** para baixar as alterações.
 
 ## Formato dos dados
 
@@ -54,7 +57,13 @@ LocalLeaf/
     { "texto": "Renovar o documento", "importante": true, "data": "2026-12-01" }
   ],
   "gastos": [
-    { "texto": "Café", "valor": "8,50", "data": "2026-12-01" }
+    {
+      "texto": "Café",
+      "valor": "8,50",
+      "data": "2026-12-01",
+      "meioPagamento": "Pix",
+      "tipoGasto": "ALIMENTAÇÃO"
+    }
   ],
   "compromissos": [
     { "texto": "Dentista", "data": "2026-12-05 10:00" }
@@ -62,23 +71,15 @@ LocalLeaf/
 }
 ```
 
-As notas podem ser uma simples string ou um objeto com os campos `texto`, `importante` (`true`/`false`) e `data` (data em que foram adicionadas). O campo `texto` pode conter múltiplas linhas — apenas a primeira é exibida no card, e o texto completo pode ser visualizado e editado ao clicar em "expandir".
+As notas podem ser uma simples string ou um objeto com os campos `texto`, `importante` (`true`/`false`) e `data` (data em que foram adicionadas). O campo `texto` pode conter múltiplas linhas — apenas a primeira é exibida no card, e o texto completo pode ser visualizado e editado ao clicar no card.
 
-### TXT
+Os gastos podem conter os campos `texto`, `valor`, `data`, `meioPagamento` e `tipoGasto`. Os campos `meioPagamento` e `tipoGasto` não aparecem no card, apenas na janela de edição.
 
-Use cabeçalhos com `#` para separar as seções. O app reconhece seções que contenham as palavras "gasto" ou "compromisso"; o restante vira nota. Para marcar uma nota como importante, inicie a linha com `!`.
+### Tipo de gasto
 
-```text
-# Notas
-Ler 20 páginas
-! Renovar o documento
+O campo `tipoGasto` aceita um dos valores abaixo. Caso o valor não corresponda a nenhum deles, ele é automaticamente tratado como `DIVERSOS`:
 
-# Gastos
-Café — 8,50
-
-# Compromissos
-Dentista — 2026-12-05
-```
+`DIVERSOS`, `ALIMENTAÇÃO`, `SAÚDE`, `EDUCAÇÃO`, `DOMÉSTICO`, `PETS`, `TRANSPORTE`, `TAXAS`, `COMPRAS`, `MERCEARIA`, `DOAÇÕES`, `ENTRETENIMENTO`
 
 ## Licença
 
