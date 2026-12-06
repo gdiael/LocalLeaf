@@ -23,10 +23,12 @@ const els = {
   modalTipoGasto: document.getElementById("modalTipoGasto"),
   modalData: document.getElementById("modalData"),
   modalImportante: document.getElementById("modalImportante"),
+  modalRecorrente: document.getElementById("modalRecorrente"),
   campoValor: document.getElementById("campoValor"),
   campoMeioPagamento: document.getElementById("campoMeioPagamento"),
   campoTipoGasto: document.getElementById("campoTipoGasto"),
   campoImportante: document.getElementById("campoImportante"),
+  campoRecorrente: document.getElementById("campoRecorrente"),
   modalClose: document.getElementById("modalClose"),
   modalCancel: document.getElementById("modalCancel"),
   modalSave: document.getElementById("modalSave"),
@@ -67,6 +69,7 @@ const TIPOS = {
       valor: true,
       meioPagamento: true,
       tipoGasto: true,
+      recorrente: true,
       importante: false,
       data: true,
     },
@@ -318,6 +321,7 @@ function normalizar(item, tipo) {
     base.valor = item.valor || "";
     base.meioPagamento = item.meioPagamento || "";
     base.tipoGasto = normalizarTipoGasto(item.tipoGasto);
+    base.recorrente = !!item.recorrente;
   }
 
   return base;
@@ -389,11 +393,13 @@ function preencherModal(obj) {
   els.modalMeioPagamento.value = obj.meioPagamento || "";
   els.modalTipoGasto.value = obj.tipoGasto || "DIVERSOS";
   els.modalImportante.checked = !!obj.importante;
+  els.modalRecorrente.checked = !!obj.recorrente;
 
   els.campoValor.classList.toggle("hidden", !tipo.campos.valor);
   els.campoMeioPagamento.classList.toggle("hidden", !tipo.campos.meioPagamento);
   els.campoTipoGasto.classList.toggle("hidden", !tipo.campos.tipoGasto);
   els.campoImportante.classList.toggle("hidden", !tipo.campos.importante);
+  els.campoRecorrente.classList.toggle("hidden", !tipo.campos.recorrente);
 }
 
 function garantirDados(tipo) {
@@ -431,6 +437,9 @@ function salvar() {
   }
   if (TIPOS[tipoEmEdicao].campos.tipoGasto) {
     obj.tipoGasto = normalizarTipoGasto(els.modalTipoGasto.value);
+  }
+  if (TIPOS[tipoEmEdicao].campos.recorrente) {
+    obj.recorrente = els.modalRecorrente.checked;
   }
 
   if (indiceEmEdicao === null) {
